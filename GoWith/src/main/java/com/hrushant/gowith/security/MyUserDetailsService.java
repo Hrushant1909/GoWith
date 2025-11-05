@@ -1,0 +1,31 @@
+package com.hrushant.gowith.security;
+
+import com.hrushant.gowith.entities.User;
+import com.hrushant.gowith.repositories.UserRepository;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+public class MyUserDetailsService implements UserDetailsService {
+
+    final private UserRepository userRepository;
+
+    public MyUserDetailsService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        Optional<User> user = userRepository.findByUsername(username);
+        if (user.isEmpty())
+        {
+            throw new UsernameNotFoundException("This user does not exist!!");
+        }
+        return new UserPrincipal(user.orElse(null));
+    }
+}
